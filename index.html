@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Deep Learning — Subjective Exam </title>
+<style>
+:root{
+--bg:#f5f7fb;--card:#ffffff;--muted:#6b7280;--accent:#3b82f6;--good:#10b981;--bad:#ef4444;
+font-family:Inter,system-ui,sans-serif;--pad:14px;
+}
+body{background:var(--bg);margin:0;padding:24px}
+.container{max-width:980px;margin:0 auto}
+.card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+h1{margin:0;font-size:20px}
+label{display:block;margin-bottom:6px;color:var(--muted);font-size:13px}
+input[type=text]{width:320px;padding:10px;border-radius:8px;border:1px solid #e6eef8}
+textarea{width:100%;min-height:100px;padding:10px;border-radius:8px;border:1px solid #e8eef6}
+button{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:10px;cursor:pointer}
+.small{font-size:13px;color:var(--muted)}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.timer{font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px;border-bottom:1px solid #eef2f7;text-align:left}
+.score{font-weight:700}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Deep Learning —Subjective Exam | Designed by Prof. Rahul M. Samant</h1>
+<div class="card">
+<label>Student Name</label>
+<input id="studentName" placeholder="Enter full name" />
+<button id="startBtn">Start Exam</button>
+<div id="examBar" class="topbar" style="display:none">
+<div><span class="timer" id="countdown">60:00</span> <span class="small">remaining</span></div>
+<button id="submitBtn">Submit</button>
+</div>
+<form id="examForm" style="display:none"></form>
+<div id="results" style="display:none"></div>
+</div>
+</div>
+<script>
+const QUESTION_BANK=[
+{id:1,q:"Explain the role of activation functions in deep neural networks.",answer:"Activation functions introduce non-linearity into the model, allowing networks to learn complex patterns. Common examples include ReLU, sigmoid, and tanh.",keywords:["activation","non-linearity","ReLU","sigmoid","tanh"]},
+
+{id:2,q:"What is the purpose of a loss function?",answer:"A loss function measures the difference between predicted and true outputs. It guides optimization by updating model parameters to minimize this error.",keywords:["loss","error","optimization","gradient"]},
+
+{id:3,q:"Define gradient descent and its significance.",answer:"Gradient descent is an optimization algorithm that iteratively updates weights by moving opposite to the gradient of the loss function to minimize error.",keywords:["gradient","optimization","weights","learning rate"]},
+
+{id:4,q:"What are autoencoders used for?",answer:"Autoencoders are neural networks designed to reconstruct inputs through an encoder-decoder structure, often used for dimensionality reduction or denoising.",keywords:["encoder","decoder","latent","reconstruction"]},
+
+{id:5,q:"Explain the vanishing gradient problem.",answer:"In deep networks, gradients can shrink exponentially during backpropagation, leading to slow learning in earlier layers, known as the vanishing gradient problem.",keywords:["vanishing","gradient","backpropagation","deep"]},
+
+{id:6,q:"What is the exploding gradient problem?",answer:"Exploding gradients occur when gradient values become excessively large during training, causing unstable updates and divergent weights.",keywords:["exploding","gradient","instability","training"]},
+
+{id:7,q:"Describe the concept of overfitting.",answer:"Overfitting happens when a model learns the training data too well, capturing noise rather than patterns, leading to poor generalization on unseen data.",keywords:["overfitting","generalization","noise","training"]},
+
+{id:8,q:"Explain dropout regularization.",answer:"Dropout randomly turns off neurons during training, preventing overfitting and encouraging the network to learn robust, redundant representations.",keywords:["dropout","regularization","overfitting","neurons"]},
+
+{id:9,q:"What is batch normalization?",answer:"Batch normalization normalizes layer inputs by adjusting mean and variance within a batch, stabilizing training and enabling higher learning rates.",keywords:["batch normalization","mean","variance","stability"]},
+
+{id:10,q:"Explain CNNs.",answer:"Convolutional Neural Networks (CNNs) use filters to detect spatial hierarchies and features in image data efficiently, reducing parameter count.",keywords:["CNN","convolution","filters","image"]},
+
+{id:11,q:"What is a pooling layer in CNNs?",answer:"A pooling layer reduces spatial dimensions by summarizing feature maps, improving translation invariance and reducing computational cost.",keywords:["pooling","max pooling","downsampling","feature maps"]},
+
+{id:12,q:"Explain the concept of backpropagation.",answer:"Backpropagation computes gradients of the loss function with respect to each weight by applying the chain rule, enabling efficient training of neural networks.",keywords:["backpropagation","gradient","chain rule","training"]},
+
+{id:13,q:"What is transfer learning and why is it effective?",answer:"Transfer learning uses pretrained models as a starting point for new tasks, improving performance and reducing training time with limited data.",keywords:["transfer learning","pretrained","fine-tuning","reuse"]},
+
+{id:14,q:"Describe recurrent neural networks (RNNs).",answer:"RNNs process sequential data by maintaining hidden states that capture information from previous steps, making them suitable for time series and language tasks.",keywords:["RNN","sequential","hidden state","temporal"]},
+
+{id:15,q:"What are LSTMs and how do they work?",answer:"Long Short-Term Memory (LSTM) networks use gates to control information flow, addressing the vanishing gradient problem in standard RNNs.",keywords:["LSTM","gates","memory","vanishing gradient"]},
+
+{id:16,q:"What is the purpose of an optimizer in deep learning?",answer:"Optimizers adjust the model’s weights based on computed gradients to minimize the loss function efficiently, examples include SGD, Adam, RMSProp.",keywords:["optimizer","SGD","Adam","loss minimization"]},
+
+{id:17,q:"What are hyperparameters?",answer:"Hyperparameters are configuration variables set before training (like learning rate, batch size) that control model performance and convergence.",keywords:["hyperparameters","learning rate","batch size","training"]},
+
+{id:18,q:"Explain the difference between training, validation, and test sets.",answer:"Training data tunes weights, validation data fine-tunes hyperparameters, and test data evaluates final model performance objectively.",keywords:["training","validation","test","evaluation"]},
+
+{id:19,q:"What is reinforcement learning?",answer:"Reinforcement learning trains agents to make sequential decisions by maximizing cumulative rewards through interaction with an environment.",keywords:["reinforcement","reward","agent","environment"]},
+
+{id:20,q:"Explain the concept of attention in neural networks.",answer:"Attention mechanisms allow models to focus on relevant parts of input data dynamically, improving performance in sequence modeling tasks.",keywords:["attention","focus","sequence","transformer"]},
+
+{id:21,q:"What is a GAN and how does it work?",answer:"A Generative Adversarial Network (GAN) consists of a generator and a discriminator competing — one generates fake data, the other distinguishes real from fake.",keywords:["GAN","generator","discriminator","adversarial"]},
+
+{id:22,q:"Define learning rate and its effect on model training.",answer:"The learning rate controls the size of weight updates. Too high leads to divergence, too low causes slow convergence.",keywords:["learning rate","training","optimization","convergence"]},
+
+{id:23,q:"Explain the role of weight initialization.",answer:"Proper weight initialization helps stabilize gradients, ensures faster convergence, and prevents vanishing or exploding gradients early in training.",keywords:["weight initialization","stability","convergence","gradient"]},
+
+{id:24,q:"What are embeddings in deep learning?",answer:"Embeddings are dense vector representations of data (like words) that capture semantic relationships in a lower-dimensional space.",keywords:["embeddings","vector","representation","semantic"]},
+
+{id:25,q:"Explain the difference between supervised, unsupervised, and semi-supervised learning.",answer:"Supervised learning uses labeled data, unsupervised uses unlabeled data to find patterns, and semi-supervised combines both approaches.",keywords:["supervised","unsupervised","semi-supervised","labels"]}
+]
+const stopwords=new Set(["the","is","in","and","to","a","of","that","it","for","on","as","with","are","be"]);
+function tokenize(s){return s.toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(w=>w&&!stopwords.has(w));}
+
+
+function computeTF(tokens){const tf={};tokens.forEach(t=>tf[t]=(tf[t]||0)+1);const len=tokens.length;for(let k in tf)tf[k]/=len;return tf;}
+function computeIDF(docs){const idf={};const N=docs.length;const allTerms=new Set(docs.flat());allTerms.forEach(t=>{let df=docs.filter(d=>d.includes(t)).length;idf[t]=Math.log(N/(1+df));});return idf;}
+function computeTFIDF(tokens,idf){const tf=computeTF(tokens);const tfidf={};for(let t in tf)tfidf[t]=tf[t]*(idf[t]||0);return tfidf;}
+function vectorize(tfidf,vocab){return vocab.map(v=>tfidf[v]||0);}
+function dot(a,b){return a.reduce((s,v,i)=>s+v*b[i],0);}function norm(a){return Math.sqrt(dot(a,a));}
+function cosine(a,b){return (norm(a)&&norm(b))?dot(a,b)/(norm(a)*norm(b)):0;}
+function lengthPenalty(ans){const w=ans.trim().split(/\s+/).filter(Boolean).length;if(w<10)return 0.6;if(w<20)return 0.9;return 1;}
+
+
+function grade(ans,model,keyw,idf){const ta=tokenize(model),ts=tokenize(ans),vocab=[...new Set([...ta,...ts])];
+const va=vectorize(computeTFIDF(ta,idf),vocab),vs=vectorize(computeTFIDF(ts,idf),vocab);
+const sim=cosine(va,vs);
+const kw=keyw.reduce((a,k)=>a+(ts.includes(k.toLowerCase())?1:0),0)/keyw.length;
+return (0.7*sim+0.3*kw)*lengthPenalty(ans)*5;
+}
+
+
+let selected=[],timer=null,remain=3600,idfGlobal={};
+function pick(){return QUESTION_BANK.sort(()=>Math.random()-0.5).slice(0,6);}
+function render(){const f=document.getElementById('examForm');f.innerHTML='';selected.forEach((q,i)=>{f.innerHTML+=`<div><label><b>Q${i+1}.</b> ${q.q}</label><textarea data-id="${q.id}"></textarea></div>`});f.style.display='block';}
+function startTimer(){timer=setInterval(()=>{remain--;if(remain<=0){clearInterval(timer);submit();}const m=Math.floor(remain/60),s=remain%60;document.getElementById('countdown').textContent=`${m}:${s.toString().padStart(2,'0')}`;},1000);}
+function startExam(){const name=document.getElementById('studentName').value.trim();if(!name)return alert('Enter name');selected=pick();render();
+const allDocs=QUESTION_BANK.map(q=>tokenize(q.answer));idfGlobal=computeIDF(allDocs);
+document.getElementById('examBar').style.display='flex';startTimer();document.getElementById('startBtn').disabled=true;}
+function submit(){clearInterval(timer);const t=document.querySelectorAll('#examForm textarea');let total=0,res="<table><tr><th>Q</th><th>Marks</th></tr>";
+t.forEach((ta,i)=>{const q=QUESTION_BANK.find(x=>x.id==ta.dataset.id);const m=Math.max(0,Math.min(5,grade(ta.value,q.answer,q.keywords,idfGlobal)));total+=m;res+=`<tr><td>${i+1}</td><td>${m.toFixed(2)}</td></tr>`});res+=`</table><b>Total:</b> ${total.toFixed(2)}/30`;
+document.getElementById('results').innerHTML=res;document.getElementById('results').style.display='block';document.getElementById('examForm').style.display='none';document.getElementById('examBar').style.display='none';}
+
+
+document.getElementById('startBtn').onclick=startExam;document.getElementById('submitBtn').onclick=()=>{if(confirm('Submit exam?'))submit();};
+</script>
+</body>
+</html>
